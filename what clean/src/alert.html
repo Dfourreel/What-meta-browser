@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="__THEME__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site dangereux · what</title>
+<script>__I18N__</script>
+<style>
+__THEMES__
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--frame); display: grid; place-items: center; padding: 48px 20px; }
+  main { width: min(620px, 100%); }
+  .lab { font: 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--muted); letter-spacing: .04em; margin-bottom: 22px; }
+  .lab b { color: #e3a090; font-weight: 600; }
+  h1 { font-size: 26px; line-height: 1.25; font-weight: 600; margin: 0 0 12px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: #e3a090; }
+  p { margin: 0 0 14px; color: var(--muted); }
+  p b { color: var(--text); font-weight: 600; }
+  .box { margin: 22px 0 26px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--panel) 82%, transparent); backdrop-filter: blur(10px); overflow: hidden; }
+  .row { display: flex; gap: 14px; align-items: baseline; padding: 12px 16px; font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .row + .row { border-top: 1px solid var(--border); }
+  .row span { color: var(--muted); flex: none; width: 128px; font: 12px/1.4 "Segoe UI", system-ui, sans-serif; }
+  .row code { word-break: break-all; color: var(--text); }
+  .row.bad code { color: #e3a090; }
+  .row.good code { color: var(--text); }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button, a.btn { font: 13.5px/1 "Segoe UI", system-ui, sans-serif; border: 1px solid var(--border); background: var(--tab); color: var(--text); padding: 11px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; }
+  button.main { background: var(--text); color: var(--frame); border-color: var(--text); font-weight: 600; }
+  button:hover, a.btn:hover { border-color: var(--muted); }
+  button.main:hover { opacity: .92; }
+  .more { margin-top: 26px; padding-top: 18px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--muted); }
+  .more button { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 12.5px; }
+  .more button:hover { color: var(--text); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="lab" translate="no">┌ what · <b>protection</b></div>
+  <h1 id="title"></h1>
+  <p id="lead"></p>
+  <p id="mine" class="hidden" data-tr>Tu as un compte enregistré sur <b id="minesite" translate="no"></b> dans ton coffre.</p>
+  <div class="box">
+    <div class="row bad"><span>Tu allais sur</span><code id="host" translate="no"></code></div>
+    <div class="row good hidden" id="realrow"><span>Le vrai site</span><code id="real" translate="no"></code></div>
+    <div class="row hidden" id="punyrow"><span>Adresse réelle</span><code id="puny" translate="no"></code></div>
+  </div>
+  <div class="btns">
+    <button class="main" id="back">Revenir en sécurité</button>
+    <button id="official" class="hidden"></button>
+  </div>
+  <div class="more">
+    <p>Si tu as déjà tapé un mot de passe ou un code sur ce site, change-le tout de suite sur le vrai site.</p>
+    <button id="go">Continuer quand même</button>
+  </div>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var why = q.get('w') || '', like = q.get('l') || '', site = q.get('s') || '', host = q.get('h') || '', puny = q.get('p') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.__whatT || function (s) { return s; };
+  var fill = function (s) { return T(s).split('{0}').join(like).split('{1}').join(site); };
+  var titles = {
+    lookalike: 'Ce site imite {0}',
+    homograph: 'Cette adresse imite {0} avec des lettres déguisées',
+    brand: 'Ce site se fait passer pour {0}',
+    scam: 'Ce site arnaque en se servant du nom de {0}',
+    userinfo: 'Adresse piégée',
+    list: 'Site de phishing signalé'
+  };
+  var leads = {
+    lookalike: 'L\'adresse ressemble à {0}, mais ce n\'est pas {0}. Ce genre de site copie une page de connexion pour voler un mot de passe, une carte ou un compte.',
+    homograph: 'Certaines lettres de l\'adresse viennent d\'un autre alphabet pour ressembler à {0}. À l\'écran on ne voit pas la différence, mais c\'est un autre site.',
+    brand: 'L\'adresse contient {0}, mais le site appartient à quelqu\'un d\'autre : {1}. Les vrais sites de {0} n\'utilisent pas cette adresse.',
+    scam: 'Ce site parle de {0} (générateur, triche, code cadeau...) mais n\'a aucun rapport avec l\'éditeur officiel. Ce genre de page demande souvent ton identifiant {0} ou tes informations de paiement pour « débloquer » quelque chose qui n\'existe pas.',
+    userinfo: 'Le début de l\'adresse ({0}) est un leurre. Le site qui s\'ouvre vraiment est {1}.',
+    list: 'Ce site est dans la liste des sites de phishing connus. Il sert à voler des mots de passe, des cartes ou des comptes.'
+  };
+  $('title').textContent = fill(titles[why] || titles.list);
+  $('lead').textContent = fill(leads[why] || leads.list);
+  document.title = T('Site dangereux') + ' · what';
+  $('host').textContent = host || site;
+  if (like && why !== 'userinfo' && why !== 'list') {
+    $('realrow').classList.remove('hidden');
+    $('real').textContent = like;
+    var o = $('official');
+    o.textContent = T('Aller sur {0}').split('{0}').join(like);
+    o.classList.remove('hidden');
+    o.onclick = function () { location.href = 'https://' + like + '/'; };
+  }
+  if (puny && puny !== host) { $('punyrow').classList.remove('hidden'); $('puny').textContent = puny; }
+  if (q.get('m') === '1' && like) { $('mine').classList.remove('hidden'); $('minesite').textContent = like; }
+  var send = function (o) { try { window.ipc.postMessage(JSON.stringify(o)); } catch (e) {} };
+  $('back').onclick = function () {
+    if (history.length > 1) history.back(); else location.href = 'http://what.localhost/start';
+  };
+  $('go').onclick = function () { send({ t: 'guard.go' }); };
+})();
+</script>
+</body>
+</html>

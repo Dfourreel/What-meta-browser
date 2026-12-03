@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>__I18N__</script>
+<style>
+  :root { --bg:#000; --side:#0a0a0a; --line:#1c1c1c; --field:#111; --text:#ededed; --soft:#b4b4b4; --muted:#7c7c7c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font: 13px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; display: flex; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+  aside { width: 210px; flex: none; background: var(--side); border-right: 1px solid var(--line); padding: 28px 22px 22px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand svg { width: 30px; height: 30px; }
+  .brand polygon { fill: #fff; stroke: #fff; stroke-width: 5; stroke-linejoin: round; }
+  .brand b { display: block; font-size: 16px; font-weight: 600; line-height: 1.2; }
+  .brand span { font-size: 11.5px; color: var(--muted); }
+  ol { list-style: none; margin: 38px 0 0; padding: 0; }
+  ol li { display: flex; align-items: center; gap: 11px; height: 34px; color: var(--muted); transition: color .2s; }
+  ol li i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #3a3a3a; font-style: normal; font-size: 10.5px; display: grid; place-items: center; transition: all .2s; flex: none; }
+  ol li.cur { color: var(--text); font-weight: 600; }
+  ol li.cur i { border-color: #fff; color: #fff; }
+  ol li.done { color: var(--soft); }
+  ol li.done i { background: #fff; border-color: #fff; color: #000; }
+  .side-foot { margin-top: auto; font-size: 11.5px; color: var(--muted); }
+  .side-foot b { color: var(--soft); font-weight: 600; }
+
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .view { flex: 1; padding: 30px 34px 0; display: none; flex-direction: column; overflow: hidden; }
+  .view.on { display: flex; animation: in .22s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateX(6px); } }
+  h1 { margin: 0 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -.005em; }
+  p { margin: 0 0 12px; color: var(--soft); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 16px 0 7px; }
+
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; }
+  td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+  td:first-child { color: var(--muted); width: 42%; }
+  tr:last-child td { border-bottom: 0; }
+
+  .path { display: flex; gap: 8px; }
+  .path div { flex: 1; min-width: 0; height: 34px; line-height: 32px; padding: 0 11px; border-radius: 7px; background: var(--field); border: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; user-select: text; }
+
+  .check { display: flex; gap: 11px; padding: 6px 0; cursor: pointer; align-items: flex-start; }
+  .check .box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #555; flex: none; margin-top: 2px; display: grid; place-items: center; transition: all .15s; }
+  .check.on .box { background: #fff; border-color: #fff; }
+  .check.on .box::after { content: ""; width: 8px; height: 4px; border: 2px solid #000; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+  .check small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 1px; }
+
+  .note { border-left: 2px solid #3a3a3a; padding: 2px 0 2px 12px; color: var(--soft); font-size: 12.5px; margin-top: 14px; }
+  .err { color: #ff8080; }
+
+  .bar { height: 4px; border-radius: 2px; background: #1d1d1d; overflow: hidden; margin: 22px 0 10px; }
+  .bar div { height: 100%; width: 0; background: #fff; border-radius: 2px; transition: width .35s ease; }
+  .now { font-size: 12.5px; color: var(--soft); min-height: 20px; }
+  .log { list-style: none; margin: 14px 0 0; padding: 0; font-size: 12.5px; color: var(--muted); }
+  .log li { display: flex; align-items: center; gap: 9px; height: 24px; animation: in .2s ease both; }
+  .log li::before { content: ""; width: 7px; height: 4px; border: 1.6px solid #9a9a9a; border-top: 0; border-right: 0; transform: translateY(-2px) rotate(-45deg); }
+
+  footer { height: 62px; flex: none; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 22px 0 34px; }
+  footer .sp { flex: 1; }
+  .btn { height: 32px; min-width: 92px; padding: 0 16px; border-radius: 7px; background: var(--field); border: 1px solid #2a2a2a; }
+  .btn:hover { background: #1a1a1a; }
+  .btn.main { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
+  .btn.main:hover { background: #e2e2e2; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .link { color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: var(--text); }
+  .hide { display: none !important; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: -2px; }
+  .tags span { padding: 4px 11px; border-radius: 999px; border: 1px solid #2c2c2c; background: #111; color: #ddd; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <svg viewBox="0 0 100 100"><polygon points="50,10.2 60.86,39.25 91.85,40.61 67.58,59.91 75.86,89.8 50,72.68 24.14,89.8 32.42,59.91 8.15,40.61 39.14,39.25"/></svg>
+    <div><b>what</b><span>version <span class="ver"></span></span></div>
+  </div>
+  <ol id="steps"></ol>
+  <div class="side-foot">fait par <b class="author">d4rp</b></div>
+</aside>
+
+<main>
+  <section class="view" id="v-welcome">
+    <h1>Installer what</h1>
+    <p>Navigateur sobre et léger.</p>
+    <p class="tags"><span>0 historique</span><span>0 cookie</span><span>Personnalisable</span></p>
+    <table>
+      <tr><td>Éditeur</td><td class="author">d4rp</td></tr>
+      <tr><td>Version</td><td class="ver"></td></tr>
+      <tr><td>Taille</td><td><span class="size"></span> Mo</td></tr>
+      <tr><td>Droits administrateur</td><td>Non requis</td></tr>
+    </table>
+    <p class="muted">Copie what.exe et crée tes raccourcis. Rien d'autre n'est touché.</p>
+  </section>
+
+  <section class="view" id="v-options">
+    <h1>Options</h1>
+    <p>Choisis où installer what et les raccourcis à créer.</p>
+    <div class="label">Dossier d'installation</div>
+    <div class="path"><div id="dir"></div><button class="btn" id="browse">Parcourir…</button></div>
+    <div class="muted" style="margin-top:6px">Espace requis : <span class="size"></span> Mo</div>
+    <div class="label">Raccourcis</div>
+    <div class="check on" data-k="desktop"><span class="box"></span><span>Bureau</span></div>
+    <div class="check on" data-k="menu"><span class="box"></span><span>Menu Démarrer<small>avec « Désinstaller what »</small></span></div>
+    <div class="note hide" id="update-note">Une version de what est déjà installée dans ce dossier. Elle sera mise à jour, tes données sont conservées.</div>
+  </section>
+
+  <section class="view" id="v-work">
+    <h1 id="work-title">Installation</h1>
+    <p id="work-sub">Quelques secondes…</p>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="now" id="now"></div>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <section class="view" id="v-done">
+    <h1 id="done-title">Installation terminée</h1>
+    <p id="done-text"></p>
+    <p class="err hide" id="done-warn"></p>
+    <div class="check on" data-k="launch" id="launch"><span class="box"></span><span>Lancer what maintenant</span></div>
+    <div class="check on hide" data-k="discord" id="discord"><span class="box"></span><span>Rejoindre le serveur Discord de what<small>Nouveautés, aide et thèmes à partager. L'invitation s'ouvre à la fin.</small></span></div>
+  </section>
+
+  <section class="view" id="v-error">
+    <h1 id="error-title">L'installation a échoué</h1>
+    <p class="err" id="error-text"></p>
+    <p class="muted">Rien n'a été cassé : tu peux réessayer ou choisir un autre dossier.</p>
+  </section>
+
+  <section class="view" id="v-confirm">
+    <h1>Désinstaller what</h1>
+    <p>what.exe, ses raccourcis et son entrée dans « Applications installées » seront supprimés. what sera fermé s'il est ouvert.</p>
+    <table>
+      <tr><td>Dossier</td><td id="u-dir" style="word-break:break-all"></td></tr>
+      <tr><td>Version</td><td class="ver"></td></tr>
+    </table>
+    <div class="check" data-k="data" id="data-opt"><span class="box"></span><span>Supprimer aussi mes données<small>Coffre à mots de passe, connexions gardées, extensions et réglages. Sinon, tu les retrouves si tu réinstalles what.</small></span></div>
+  </section>
+
+  <footer>
+    <button class="link" id="portable">Utiliser sans installer</button>
+    <span class="sp"></span>
+    <button class="btn" id="b-left">Annuler</button>
+    <button class="btn main" id="b-right">Suivant</button>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ipc = function (cmd, o) { var m = o || {}; m.cmd = cmd; try { window.ipc.postMessage(JSON.stringify(m)); } catch (e) {} };
+  var S = {}, mode = 'install', view = 'welcome', busy = false;
+  var STEPS = {
+    install: [['welcome', 'Bienvenue'], ['options', 'Options'], ['work', 'Installation'], ['done', 'Terminé']],
+    uninstall: [['confirm', 'Confirmation'], ['work', 'Désinstallation'], ['done', 'Terminé']]
+  };
+  var checked = function (k) { var el = document.querySelector('.check[data-k="' + k + '"]'); return !!(el && el.classList.contains('on')); };
+  var set = function (sel, txt) { document.querySelectorAll(sel).forEach(function (e) { e.textContent = txt; }); };
+
+  document.querySelectorAll('.check').forEach(function (el) {
+    el.addEventListener('click', function () { if (!busy) el.classList.toggle('on'); });
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  function show(v) {
+    view = v;
+    document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
+    var list = STEPS[mode], idx = 0;
+    var key = v === 'error' ? 'work' : v;
+    list.forEach(function (s, i) { if (s[0] === key) idx = i; });
+    $('steps').innerHTML = list.map(function (s, i) {
+      var cls = i < idx || (v === 'done' && i === idx) ? 'done' : i === idx ? 'cur' : '';
+      return '<li class="' + cls + '"><i>' + (cls === 'done' ? '✓' : i + 1) + '</i>' + s[1] + '</li>';
+    }).join('');
+    var L = $('b-left'), R = $('b-right');
+    L.classList.remove('hide'); R.classList.remove('hide'); L.disabled = R.disabled = false;
+    $('portable').classList.toggle('hide', !(mode === 'install' && v === 'welcome'));
+    if (v === 'welcome') { L.textContent = 'Annuler'; R.textContent = 'Suivant'; }
+    else if (v === 'options') { L.textContent = 'Retour'; R.textContent = S.existing ? 'Mettre à jour' : 'Installer'; }
+    else if (v === 'work') { L.textContent = 'Annuler'; L.disabled = true; R.textContent = 'Suivant'; R.disabled = true; }
+    else if (v === 'done') { L.classList.add('hide'); R.textContent = mode === 'install' ? 'Terminer' : 'Fermer'; }
+    else if (v === 'error') { L.textContent = 'Retour'; R.textContent = 'Réessayer'; }
+    else if (v === 'confirm') { L.textContent = 'Annuler'; R.textContent = 'Désinstaller'; }
+  }
+
+  $('b-left').onclick = function () {
+    if (view === 'options' || view === 'error') show(mode === 'install' ? (view === 'error' ? 'options' : 'welcome') : 'confirm');
+    else ipc('finish', { launch: false });
+  };
+  $('b-right').onclick = function () {
+    if (view === 'welcome') show('options');
+    else if (view === 'options' || (view === 'error' && mode === 'install')) start('install');
+    else if (view === 'confirm' || (view === 'error' && mode === 'uninstall')) start('uninstall');
+    else if (view === 'done') ipc('finish', { launch: mode === 'install' && checked('launch'), discord: mode === 'install' && !$('discord').classList.contains('hide') ? checked('discord') : null });
+  };
+  $('browse').onclick = function () { ipc('browse'); };
+  $('portable').onclick = function () { ipc('portable'); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !$('b-right').disabled) $('b-right').click();
+    if (e.key === 'Escape' && !busy && view !== 'done') ipc('finish', { launch: false });
+  });
+
+  function start(what) {
+    busy = true;
+    $('work-title').textContent = what === 'install' ? (S.existing ? 'Mise à jour' : 'Installation') : 'Désinstallation';
+    $('bar').style.width = '0';
+    $('now').textContent = '';
+    $('log').innerHTML = '';
+    show('work');
+    if (what === 'install') ipc('install', { desktop: checked('desktop'), menu: checked('menu') });
+    else ipc('uninstall', { data: checked('data') });
+  }
+
+  var lastLabel = null;
+  window.setupProgress = function (p) {
+    $('bar').style.width = p.pct + '%';
+    if (lastLabel && lastLabel !== p.label) {
+      var li = document.createElement('li');
+      li.textContent = lastLabel;
+      $('log').appendChild(li);
+    }
+    lastLabel = p.label;
+    $('now').textContent = p.pct >= 100 ? '' : p.label + '…';
+  };
+
+  window.setupDone = function (r) {
+    busy = false;
+    lastLabel = null;
+    if (!r.ok) {
+      $('error-title').textContent = mode === 'install' ? 'L\'installation a échoué' : 'La désinstallation a échoué';
+      $('error-text').textContent = r.msg || '';
+      show('error');
+      return;
+    }
+    setTimeout(function () {
+      if (mode === 'install') {
+        $('done-title').textContent = S.existing ? 'Mise à jour terminée' : 'Installation terminée';
+        $('done-text').textContent = 'what est installé dans ' + r.dir + '.';
+        $('done-warn').textContent = r.warn || '';
+        $('done-warn').classList.toggle('hide', !r.warn);
+        $('launch').classList.remove('hide');
+        $('discord').classList.toggle('hide', !!S.existing);
+      } else {
+        $('done-title').textContent = 'Désinstallation terminée';
+        $('done-text').textContent = 'what a été supprimé de ton ordinateur.' + (r.kept ? ' Tes données sont conservées dans ' + r.kept + '.' : '');
+        $('done-warn').classList.add('hide');
+        $('launch').classList.add('hide');
+        $('discord').classList.add('hide');
+      }
+      show('done');
+    }, 350);
+  };
+
+  window.setupDir = function (d) {
+    $('dir').textContent = d.dir; $('dir').title = d.dir;
+    S.existing = d.existing;
+    $('update-note').classList.toggle('hide', !d.existing);
+    if (view === 'options') show('options');
+  };
+
+  window.setupState = function (s) {
+    S = s; mode = s.mode;
+    set('.ver', s.version);
+    set('.author', s.author);
+    set('.size', String(s.size).replace('.', ','));
+    $('u-dir').textContent = s.dir;
+    $('data-opt').classList.toggle('hide', !s.hasData);
+    window.setupDir({ dir: s.dir, existing: s.existing });
+    show(mode === 'uninstall' ? 'confirm' : 'welcome');
+  };
+
+  ipc('ready');
+})();
+</script>
+</body>
+</html>
